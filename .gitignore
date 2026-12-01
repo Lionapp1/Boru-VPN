@@ -11,3 +11,8 @@ keystore.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Local WireGuard server secrets and generated client profiles
+.env
+server/.env
+server/config/
