@@ -27,6 +27,18 @@ Android Studio ile projeyi açıp `app` yapılandırmasını çalıştırabilirs
 - İmzalama anahtarları ve parolaları GitHub Secrets dışında tut.
 - Hata bildirimlerinde özel anahtar veya tam yapılandırma içeriği paylaşma.
 
+
+## İmzalı sürüm yayımlama
+
+İmzalama anahtarını kendi bilgisayarında üret ve **asla GitHub deposuna yükleme**. GitHub deposunda **Settings → Secrets and variables → Actions** bölümüne şu repository secrets değerlerini ekle:
+
+- `ANDROID_KEYSTORE_BASE64`: JKS dosyasının Base64 içeriği.
+- `ANDROID_KEY_ALIAS`: Anahtar takma adı.
+- `ANDROID_KEYSTORE_PASSWORD`: Keystore parolası.
+- `ANDROID_KEY_PASSWORD`: Anahtar parolası.
+
+Ardından `v0.1.0` gibi bir Git etiketi gönderildiğinde `.github/workflows/release.yml` imzalı APK oluşturup GitHub Release'e ekler. İmzalama anahtarını güvenli bir yerde yedekle; sonraki uygulama güncellemeleri aynı anahtarla imzalanmalıdır.
+
 ## Lisans
 
 Apache-2.0. WireGuard Tunnel Library kendi Apache-2.0 lisansına tabidir.
