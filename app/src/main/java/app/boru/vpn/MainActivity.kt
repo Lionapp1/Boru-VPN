@@ -140,7 +140,7 @@ private fun BoruApp() {
                                 else scope.launch {
                                     busy = true
                                     try {
-                                        withContext(Dispatchers.IO) { backend.setState(tunnel, Backend.State.UP, config) }
+                                        withContext(Dispatchers.IO) { backend.setState(tunnel, Tunnel.State.UP, config) }
                                         connected = true
                                         message = "WireGuard tüneli etkin"
                                     } catch (e: Exception) { message = e.localizedMessage ?: "Bağlantı başlatılamadı" }
