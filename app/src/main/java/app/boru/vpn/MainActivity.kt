@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wireguard.android.backend.Backend
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
@@ -87,7 +86,7 @@ private fun BoruApp() {
             scope.launch {
                 busy = true
                 try {
-                    withContext(Dispatchers.IO) { backend.setState(tunnel, Backend.State.UP, config) }
+                    withContext(Dispatchers.IO) { backend.setState(tunnel, Tunnel.State.UP, config) }
                     connected = true
                     message = "WireGuard tüneli etkin"
                 } catch (e: Exception) {
@@ -127,7 +126,7 @@ private fun BoruApp() {
                                 scope.launch {
                                     busy = true
                                     try {
-                                        withContext(Dispatchers.IO) { backend.setState(tunnel, Backend.State.DOWN, null) }
+                                        withContext(Dispatchers.IO) { backend.setState(tunnel, Tunnel.State.DOWN, null) }
                                         connected = false
                                         message = "Bağlantı kesildi"
                                     } catch (e: Exception) { message = e.localizedMessage ?: "Bağlantı kesilemedi" }
