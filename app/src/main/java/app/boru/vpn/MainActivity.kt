@@ -64,20 +64,45 @@ private fun BoruApp() {
     val tunnel = remember {
         object : Tunnel {
             override fun getName() = "boru"
-            override fun onStateChange(newState: Tunnel.State) { }
+            override fun onStateChange(newState: Tunnel.State) {
+                connected = newState == Tunnel.State.UP
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            val savedText = withContext(Dispatchers.IO) { ProfileVault.load(context) }
+            if (savedText != null) {
+                config = Config.parse(ByteArrayInputStream(savedText.toByteArray(Charsets.UTF_8)))
+                configName = "Kaydedilmiş WireGuard profili"
+                message = "Şifreli profil güvenli depodan yüklendi."
+            }
+            connected = withContext(Dispatchers.IO) { backend.getState(tunnel) == Tunnel.State.UP }
+        } catch (e: Exception) {
+            message = "Profil yüklenemedi: ${e.localizedMessage ?: "Dosya bozuk veya okunamıyor"}"
         }
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: error("Dosya okunamadı")
-                val parsed = Config.parse(ByteArrayInputStream(text.toByteArray()))
-                config = parsed
-                configName = uri.lastPathSegment?.substringAfterLast('/') ?: "WireGuard profili"
-                message = "Profil hazır. Bağlanmaya hazırsın."
-            }.onFailure { message = "Profil okunamadı: ${it.localizedMessage ?: "Geçersiz yapılandırma"}" }
+            scope.launch {
+                try {
+                    val text = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                            ?: error("Dosya okunamadı")
+                    }
+                    val parsed = withContext(Dispatchers.IO) {
+                        ProfileVault.save(context, text)
+                        Config.parse(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)))
+                    }
+                    config = parsed
+                    configName = uri.lastPathSegment?.substringAfterLast('/') ?: "WireGuard profili"
+                    message = "Profil doğrulandı ve cihazda şifreli olarak saklandı."
+                } catch (e: Exception) {
+                    message = "Profil içe aktarılamadı: ${e.localizedMessage ?: "Geçersiz yapılandırma"}"
+                }
+            }
         }
     }
 
