@@ -93,8 +93,9 @@ private fun BoruApp() {
                             ?: error("Dosya okunamadı")
                     }
                     val parsed = withContext(Dispatchers.IO) {
+                        val validated = Config.parse(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)))
                         ProfileVault.save(context, text)
-                        Config.parse(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)))
+                        validated
                     }
                     config = parsed
                     configName = uri.lastPathSegment?.substringAfterLast('/') ?: "WireGuard profili"
